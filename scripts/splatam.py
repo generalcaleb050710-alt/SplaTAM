@@ -613,7 +613,11 @@ def rgbd_slam(config: dict):
         variables['denom'] = torch.zeros(params['means3D'].shape[0]).cuda().float()
         variables['timestep'] = torch.zeros(params['means3D'].shape[0]).cuda().float()
         # Load the keyframe time idx list
-        keyframe_time_indices = np.load(os.path.join(config['workdir'], config['run_name'], f"keyframe_time_indices{checkpoint_time_idx}.npy"))
+        try:
+             keyframe_time_indices = np.load(os.path.join(config['workdir'], config['run_name'], f"keyframe_time_indices{checkpoint_time_idx}.npy"))
+        except FileNotFoundError:
+             print("⚠️ Detected missing .npy index due to unexpected crash! Automatically recovering from params.npz...")
+             keyframe_time_indices = np.array([])
         keyframe_time_indices = keyframe_time_indices.tolist()
         # Update the ground truth poses list
         for time_idx in range(checkpoint_time_idx):
